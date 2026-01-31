@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RA Hallway Incident</title>
+    <style>
+        /* ===== GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a1a;
+            color: #eee;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Starry night background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, white, transparent),
+                radial-gradient(2px 2px at 60px 70px, white, transparent),
+                radial-gradient(1px 1px at 50px 50px, white, transparent),
+                radial-gradient(1px 1px at 130px 80px, white, transparent),
+                radial-gradient(2px 2px at 90px 10px, white, transparent);
+            background-size: 200px 200px;
+            background-repeat: repeat;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== HEADER ===== */
+        /* SEARCH: header, title, top banner, page header */
+        header {
+            background: linear-gradient(135deg, #1a0033 0%, #2d0a4e 100%);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 5px solid #ff006e;
+            box-shadow: 0 8px 30px rgba(255, 0, 110, 0.4);
+            position: relative;
+        }
+
+        /* SEARCH: h1, main title, heading */
+        h1 {
+            font-size: 2.5em;
+            color: #ff006e;
+            text-shadow: 
+                0 0 10px rgba(255, 0, 110, 0.8),
+                0 0 20px rgba(255, 0, 110, 0.6),
+                3px 3px 0 #000;
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        /* SEARCH: glow animation, title glow */
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(255, 0, 110, 0.8), 0 0 20px rgba(255, 0, 110, 0.6), 3px 3px 0 #000; }
+            to { text-shadow: 0 0 20px rgba(255, 0, 110, 1), 0 0 30px rgba(255, 0, 110, 0.8), 3px 3px 0 #000; }
+        }
+
+        /* SEARCH: subtitle, subheading */
+        .subtitle {
+            color: #00ffff;
+            font-size: 1.3em;
+            margin-top: 10px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+        }
+
+        /* SEARCH: time badge, clock, timestamp */
+        .time-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 0, 110, 0.3);
+            border: 2px solid #ff006e;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            color: #fff;
+        }
+
+        /* ===== GAME CONTAINER ===== */
+        .game-container {
+            padding: 30px 20px;
+        }
+
+        /* ===== SCENARIO INFO ===== */
+        .scenario-box {
+            background: rgba(26, 0, 51, 0.8);
+            border: 3px solid #ff006e;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(255, 0, 110, 0.3);
+        }
+
+        .scenario-title {
+            color: #ff006e;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .scenario-text {
+            color: #eee;
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .scenario-objectives {
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 4px solid #00ffff;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .scenario-objectives h3 {
+            color: #00ffff;
+            margin-bottom: 10px;
+        }
+
+        .scenario-objectives li {
+            margin-left: 25px;
+            margin-bottom: 8px;
+            color: #eee;
+        }
+
+        /* ===== STEP INDICATOR ===== */
+        .step-indicator {
+            text-align: center;
+            margin: 25px 0;
+            font-size: 1.4em;
+            color: #00ffff;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+            padding: 15px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        /* ===== HALLWAY SCENE ===== */
+        /* SEARCH: hallway, scene, background, game area */
+        .hallway-scene {
+            position: relative;
+            width: 100%;
+            height: 550px;
+            background: linear-gradient(to bottom, #1a1a3e 0%, #0a0a1a 100%);
+            border: 5px solid #ff006e;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        /* SEARCH: emergency light, red light, blink light */
+        /* Emergency lighting effect */
+        .emergency-light {
+            position: absolute;
+            top: 20px;
+            right: 50px;
+            width: 30px;
+            height: 30px;
+            background: #ff0000;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #ff0000;
+            animation: blink 1.5s infinite;
+        }
+
+        /* SEARCH: blink animation, flashing light */
+        @keyframes blink {
+            0%, 49%, 100% { opacity: 1; }
+            50%, 99% { opacity: 0.3; }
+        }
+
+        /* SEARCH: floor, ground, hallway floor */
+        /* Floor */
+        .floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(to bottom, #3a3a5e 0%, #2a2a4e 100%);
+            border-top: 3px solid #555;
+        }
+
+        /* SEARCH: floor tiles, tile pattern */
+        .floor::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 100px,
+                rgba(255,255,255,0.05) 100px,
+                rgba(255,255,255,0.05) 102px
+            );
+        }
+
+        /* SEARCH: door, room door, dorm door */
+        /* Doors */
+        .door {
+            position: absolute;
+            width: 90px;
+            height: 140px;
+            background: linear-gradient(to bottom, #5a4a3a 0%, #3a2a1a 100%);
+            border: 4px solid #2a1a0a;
+            border-radius: 8px;
+            top: 80px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* SEARCH: door knob, door handle */
+        .door::before {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #ffd700;
+            border-radius: 50%;
+            right: 18px;
+            top: 70px;
+            box-shadow: 0 0 10px #ffd700;
+        }
+
+        .door-left { left: 60px; }
+        .door-center { left: 50%; transform: translateX(-50%); }
+        .door-right { right: 60px; }
+
+        /* SEARCH: door number, room number */
+        .door-number {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 1.3em;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        /* ===== STICK FIGURES ===== */
+        /* SEARCH: stick figure, character, person, avatar */
+        .stick-figure {
+            position: absolute;
+            bottom: 60px;
+            transition: all 0.8s ease;
+        }
+
+        /* SEARCH: RA figure, RA character, RA stick figure */
+        .ra-figure {
+            left: 120px;
+            z-index: 10;
+        }
+
+        /* SEARCH: resident A, drunk resident, intoxicated resident */
+        .resident-a {
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9;
+            animation: drunkStumble 2.5s infinite;
+        }
+
+        /* SEARCH: drunk animation, stumble animation, wobble */
+        @keyframes drunkStumble {
+            0%, 100% { transform: translateX(-50%) rotate(-8deg) translateY(0); }
+            25% { transform: translateX(-45%) rotate(8deg) translateY(-3px); }
+            50% { transform: translateX(-50%) rotate(-6deg) translateY(0); }
+            75% { transform: translateX(-55%) rotate(5deg) translateY(-2px); }
+        }
+
+        /* SEARCH: observer, bystander, watching residents */
+        .observer {
+            bottom: 70px;
+            opacity: 0.7;
+            transform: scale(0.75);
+            z-index: 5;
+        }
+
+        .observer-1 { left: 250px; }
+        .observer-2 { right: 250px; }
+        .observer-3 { left: 400px; }
+        .observer-4 { right: 400px; }
+
+        /* SEARCH: stick svg, stick figure svg */
+        .stick-svg {
+            width: 90px;
+            height: 130px;
+            filter: drop-shadow(3px 3px 5px rgba(0,0,0,0.5));
+        }
+
+        /* ===== STICK FIGURE ANIMATIONS ===== */
+        /* SEARCH: move closer animation, approach animation */
+        .move-closer {
+            animation: moveCloser 1.5s ease forwards;
+        }
+
+        @keyframes moveCloser {
+            to { left: 45%; }
+        }
+
+        /* SEARCH: move to room, exit animation */
+        .move-to-room {
+            animation: moveToRoom 2s ease forwards;
+        }
+
+        @keyframes moveToRoom {
+            to { 
+                left: 50%;
+                bottom: 100px;
+                opacity: 0;
+                transform: translateX(-50%) scale(0.7);
+            }
+        }
+
+        /* SEARCH: observer leave, bystander leave */
+        .observer-leave {
+            animation: observerLeave 1.5s ease forwards;
+        }
+
+        @keyframes observerLeave {
+            to { 
+                opacity: 0;
+                transform: scale(0.5) translateY(-50px);
+            }
+        }
+
+        /* SEARCH: shake head, head shake, no animation */
+        .shake-head {
+            animation: shakeHead 0.6s ease 4;
+        }
+
+        @keyframes shakeHead {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            25% { transform: translateX(-50%) rotate(-15deg); }
+            75% { transform: translateX(-50%) rotate(15deg); }
+        }
+
+        /* SEARCH: raise arms, arms up, frustrated animation */
+        .raise-arms {
+            animation: raiseArms 0.8s ease;
+        }
+
+        @keyframes raiseArms {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-15px); }
+        }
+
+        /* SEARCH: calm animation, calming down, relaxing */
+        .calm-animation {
+            animation: calmDown 2s ease forwards;
+        }
+
+        @keyframes calmDown {
+            to { 
+                filter: hue-rotate(120deg) drop-shadow(3px 3px 5px rgba(0,0,0,0.5));
+                transform: translateX(-50%) rotate(0deg);
+            }
+        }
+
+        /* ===== SPEECH BUBBLES ===== */
+        /* SEARCH: speech bubble, dialogue, conversation, text bubble, chat bubble */
+        /* This section controls all speech bubbles for RA, residents, and observers */
+        .speech-bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            color: #000;
+            padding: 15px 20px;
+            border-radius: 15px;
+            border: 3px solid #333;
+            max-width: 350px;
+            min-width: 150px;
+            width: fit-content;
+            font-size: 1em;
+            line-height: 1.5;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            z-index: 20;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        .speech-bubble.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .speech-bubble.front {
+            z-index: 50;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        /* SEARCH: speech bubble tail, speech bubble pointer, speech bubble arrow */
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 30px;
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 20px solid rgba(255, 255, 255, 0.95);
+        }
+
+        /* SEARCH: RA speech bubble, RA dialogue */
+        .speech-bubble.ra {
+            top: 180px;
+            left: 50px;
+            border-color: #00d9ff;
+        }
+
+        /* SEARCH: resident speech bubble, resident A dialogue, drunk resident */
+        .speech-bubble.resident {
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.8);
+            border-color: #ff006e;
+        }
+
+        .speech-bubble.resident.visible {
+            transform: translateX(-50%) scale(1);
+        }
+
+        /* SEARCH: observer speech bubble, observer dialogue, bystander */
+        .speech-bubble.observer {
+            top: 15px;
+            font-size: 15px;
+            padding: 10px 15px;
+            border-color: #ffd700;
+            max-height: 80px;
+            /*max-width: 250px;
+            min-width: 120px;*/
+        }
+
+        .speech-bubble.observer-1 { 
+            left: 180px;
+            top: 100px;
+        }
+        
+        .speech-bubble.observer-2 { 
+            right: 180px;
+            top: 100px;
+        }
+
+        /* SEARCH: emotion icon, emoji */
+        /* Emotion indicators */
+        .emotion-icon {
+            font-size: 1.3em;
+            margin-right: 5px;
+        }
+
+        /* ===== CHOICE BUTTONS ===== */
+        /* SEARCH: buttons, choice buttons, decision buttons, game buttons */
+        .choice-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 25px;
+            background: rgba(26, 0, 51, 0.6);
+            border-radius: 15px;
+            border: 2px solid #ff006e;
+            margin-bottom: 25px;
+        }
+
+        /* SEARCH: button style, btn, choice btn */
+        .choice-btn {
+            background: linear-gradient(135deg, #00d9ff 0%, #0080ff 100%);
+            color: #000;
+            border: 3px solid #00ffff;
+            padding: 18px 35px;
+            font-size: 1.15em;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            min-width: 220px;
+        }
+
+        /* SEARCH: button hover, button hover effect */
+        .choice-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 217, 255, 0.6);
+            background: linear-gradient(135deg, #00ffff 0%, #00b3ff 100%);
+        }
+
+        .choice-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* SEARCH: empathy button, pink button, heart button */
+        .choice-btn.empathy {
+            background: linear-gradient(135deg, #ff006e 0%, #ff6b9d 100%);
+            border-color: #ff006e;
+            color: #fff;
+        }
+
+        .choice-btn.empathy:hover {
+            background: linear-gradient(135deg, #ff3385 0%, #ff88b0 100%);
+            box-shadow: 0 8px 30px rgba(255, 0, 110, 0.6);
+        }
+
+        /* SEARCH: caution button, yellow button, warning button */
+        .choice-btn.caution {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-color: #ffd700;
+            color: #000;
+        }
+
+        .choice-btn.caution:hover {
+            background: linear-gradient(135deg, #ffed4e 0%, #fff59d 100%);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        /* ===== NARRATIVE BOX ===== */
+        /* SEARCH: narrative, story text, narration, story box */
+        .narrative-box {
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 5px solid #00ffff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-size: 1.1em;
+            line-height: 1.7;
+            color: #fff;
+        }
+
+        /* SEARCH: dramatic narrative, red narrative */
+        .narrative-box.dramatic {
+            background: rgba(255, 0, 110, 0.1);
+            border-left-color: #ff006e;
+        }
+
+        /* ===== OUTCOME BOX ===== */
+        /* SEARCH: outcome, result, ending, final result */
+        .outcome-box {
+            background: rgba(255, 0, 110, 0.2);
+            border: 4px solid #ff006e;
+            border-radius: 15px;
+            padding: 35px;
+            margin: 25px auto;
+            max-width: 900px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 0, 110, 0.5);
+            opacity: 0;
+            transform: scale(0.85);
+            transition: all 0.6s ease;
+        }
+
+        .outcome-box.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* SEARCH: success outcome, green outcome, win */
+        .outcome-box.success {
+            background: rgba(0, 217, 100, 0.2);
+            border-color: #00d964;
+            box-shadow: 0 0 40px rgba(0, 217, 100, 0.5);
+        }
+
+        /* SEARCH: outcome icon, result icon */
+        .outcome-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        /* SEARCH: bounce animation, bouncing icon */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* SEARCH: outcome title, result title */
+        .outcome-title {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* SEARCH: outcome text, result text */
+        .outcome-text {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        /* SEARCH: outcome lesson, lesson learned, teaching moment */
+        .outcome-lesson {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-style: italic;
+            border-left: 4px solid #00ffff;
+        }
+
+        /* SEARCH: restart button, try again button, reset button */
+        .restart-btn {
+            background: #ffd700;
+            color: #000;
+            border: 3px solid #ffed4e;
+            padding: 15px 35px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        /* ===== HIDDEN CLASS ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== FADE ANIMATION ===== */
+        .fade-in {
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .time-badge { position: static; margin: 10px auto; display: block; width: fit-content; }
+            .hallway-scene { height: 450px; }
+            .choice-btn { font-size: 0.95em; padding: 14px 25px; min-width: 180px; }
+            .stick-svg { width: 70px; height: 100px; }
+            .door { width: 70px; height: 120px; }
+            .speech-bubble { max-width: 220px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="time-badge">🕐 2:15 AM</div>
+        <h1>🚨 RA HALLWAY INCIDENT SIMULATION 🚨</h1>
+        <div class="subtitle">Dramatic Scenario - The Heartbroken Resident</div>
+    </header>
+
+    <div class="container">
+        <!-- SCENARIO BOX -->
+        <div class="scenario-box fade-in">
+            <div class="scenario-title">📖 THE SITUATION</div>
+            <div class="scenario-text">
+                It's 2:15 AM on a Saturday night. You're the RA on duty when you hear loud voices and commotion in the hallway. As you leave your room, you see Resident A stumbling down the hallway, clearly heavily intoxicated. He's shouting incoherently, and several other residents have come out of their rooms to see what's happening.
+            </div>
+            <div class="scenario-text">
+                The situation is tense. Some residents look concerned, others annoyed. Resident A is at risk of falling and hurting himself. You need to act quickly but carefully.
+            </div>
+            <div class="scenario-objectives">
+                <h3>🎯 YOUR OBJECTIVES AS RA:</h3>
+                <ul>
+                    <li><strong>Safety First:</strong> Call for backup BEFORE engaging with intoxicated residents</li>
+                    <li><strong>Protect the Resident:</strong> Get Resident A safely to his room without embarrassing him</li>
+                    <li><strong>Protect the Community:</strong> Clear the hallway and ensure other residents feel safe</li>
+                    <li><strong>Maintain Discretion:</strong> Preserve Resident A's dignity</li>
+                    <li><strong>SHOW EMPATHY:</strong> There may be deeper issues causing this behavior</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- STEP INDICATOR -->
+        <div class="step-indicator" id="stepIndicator">
+            ⚡ Step 1: Safety Assessment & Backup Decision ⚡
+        </div>
+
+        <!-- HALLWAY SCENE -->
+        <div class="hallway-scene" id="hallwayScene">
+            <div class="emergency-light"></div>
+
+            <!-- Doors -->
+            <div class="door door-left"><div class="door-number">201</div></div>
+            <div class="door door-center"><div class="door-number">203</div></div>
+            <div class="door door-right"><div class="door-number">205</div></div>
+
+            <!-- Floor -->
+            <div class="floor"></div>
+
+            <!-- RA Stick Figure -->
+            <div class="stick-figure ra-figure" id="raFigure">
+                <svg class="stick-svg" viewBox="0 0 90 130">
+                    <circle cx="45" cy="22" r="14" fill="none" stroke="#00d9ff" stroke-width="3.5"/>
+                    <line x1="45" y1="36" x2="45" y2="80" stroke="#00d9ff" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="22" y2="68" stroke="#00d9ff" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="68" y2="68" stroke="#00d9ff" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="28" y2="115" stroke="#00d9ff" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="62" y2="115" stroke="#00d9ff" stroke-width="3.5"/>
+                    <rect x="35" y="9" width="20" height="5" fill="#00d9ff"/>
+                    <text x="38" y="27" font-size="8" fill="#00d9ff" font-weight="bold">RA</text>
+                </svg>
+            </div>
+
+            <!-- Resident A Stick Figure -->
+            <div class="stick-figure resident-a" id="residentA">
+                <svg class="stick-svg" viewBox="0 0 90 130">
+                    <circle cx="45" cy="22" r="14" fill="none" stroke="#ff006e" stroke-width="3.5"/>
+                    <text x="36" y="26" font-size="12" fill="#ff006e" font-weight="bold">X X</text>
+                    <line x1="45" y1="36" x2="45" y2="80" stroke="#ff006e" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="18" y2="42" stroke="#ff006e" stroke-width="3.5" id="leftArm"/>
+                    <line x1="45" y1="50" x2="72" y2="55" stroke="#ff006e" stroke-width="3.5" id="rightArm"/>
+                    <line x1="45" y1="80" x2="32" y2="115" stroke="#ff006e" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="58" y2="115" stroke="#ff006e" stroke-width="3.5"/>
+                    <rect x="72" y="53" width="10" height="18" fill="#8b4513" stroke="#654321" stroke-width="1.5"/>
+                </svg>
+            </div>
+
+            <!-- Observer Residents -->
+            <div class="stick-figure observer observer-1" id="observer1">
+                <svg class="stick-svg" viewBox="0 0 90 130">
+                    <circle cx="45" cy="22" r="14" fill="none" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="36" x2="45" y2="80" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="28" y2="68" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="62" y2="68" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="32" y2="115" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="58" y2="115" stroke="#ffd700" stroke-width="3.5"/>
+                </svg>
+            </div>
+
+            <div class="stick-figure observer observer-2" id="observer2">
+                <svg class="stick-svg" viewBox="0 0 90 130">
+                    <circle cx="45" cy="22" r="14" fill="none" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="36" x2="45" y2="80" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="28" y2="68" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="62" y2="68" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="32" y2="115" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="58" y2="115" stroke="#ffd700" stroke-width="3.5"/>
+                </svg>
+            </div>
+
+            <div class="stick-figure observer observer-3" id="observer3">
+                <svg class="stick-svg" viewBox="0 0 90 130">
+                    <circle cx="45" cy="22" r="14" fill="none" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="36" x2="45" y2="80" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="28" y2="68" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="62" y2="68" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="32" y2="115" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="58" y2="115" stroke="#ffd700" stroke-width="3.5"/>
+                </svg>
+            </div>
+
+            <div class="stick-figure observer observer-4" id="observer4">
+                <svg class="stick-svg" viewBox="0 0 90 130">
+                    <circle cx="45" cy="22" r="14" fill="none" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="36" x2="45" y2="80" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="28" y2="68" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="50" x2="62" y2="68" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="32" y2="115" stroke="#ffd700" stroke-width="3.5"/>
+                    <line x1="45" y1="80" x2="58" y2="115" stroke="#ffd700" stroke-width="3.5"/>
+                </svg>
+            </div>
+
+            <!-- Speech Bubbles -->
+            <div class="speech-bubble resident" id="residentBubble"></div>
+            <div class="speech-bubble ra" id="raBubble"></div>
+            <div class="speech-bubble observer observer-1" id="observer1Bubble"></div>
+            <div class="speech-bubble observer observer-2" id="observer2Bubble"></div>
+        </div>
+
+        <!-- NARRATIVE BOXES -->
+        <div class="narrative-box hidden" id="narrative1">
+            <strong>You assess the situation quickly.</strong> Resident A is clearly heavily intoxicated and stumbling. The other residents are watching, some filming on their phones. <strong>FIRST DECISION: Do you call for backup before engaging, or try to handle this alone?</strong>
+        </div>
+
+        <!-- CHOICE CONTAINERS -->
+        <div class="choice-container fade-in" id="step1Choices">
+            <button class="choice-btn caution" onclick="chooseCallBackupFirst()">
+                📞 CALL GA/BACKUP FIRST (SAFE)
+            </button>
+            <button class="choice-btn empathy" onclick="chooseHandleAlone()">
+                🦸 HANDLE ALONE (RISKY)
+            </button>
+        </div>
+
+        <div class="choice-container hidden" id="approachChoices">
+            <button class="choice-btn" onclick="chooseApproachCalmly()">
+                💬 APPROACH CALMLY & ASSESS
+            </button>
+            <button class="choice-btn" onclick="chooseWaitForBackup()">
+                ⏳ WAIT FOR BACKUP TO ARRIVE
+            </button>
+        </div>
+
+        <div class="choice-container hidden" id="clearHallwayChoices">
+            <button class="choice-btn" onclick="chooseClearHallway()">
+                👥 POLITELY CLEAR THE HALLWAY FIRST
+            </button>
+            <button class="choice-btn" onclick="chooseFocusOnResident()">
+                🎯 FOCUS ON RESIDENT A DIRECTLY
+            </button>
+        </div>
+
+        <div class="choice-container hidden" id="step2Choices">
+            <button class="choice-btn" onclick="chooseFirmInstructions()">
+                🗣️ GIVE FIRM INSTRUCTIONS
+            </button>
+            <button class="choice-btn empathy" onclick="chooseEmpathy()">
+                ❤️ USE EMPATHY & LISTEN
+            </button>
+        </div>
+
+        <div class="choice-container hidden" id="step3Choices">
+            <button class="choice-btn caution" onclick="chooseCallGA()">
+                📱 CALL GA/STAFF FOR HELP
+            </button>
+            <button class="choice-btn" onclick="chooseGuidePhysically()">
+                🤝 TRY TO GUIDE SAFELY
+            </button>
+        </div>
+
+        <div class="choice-container hidden" id="followUpChoices">
+            <button class="choice-btn empathy" onclick="chooseFollowUpEmpathy()">
+                💙 DOCUMENT, SCHEDULE FOLLOW-UP & SHOW CARE
+            </button>
+            <button class="choice-btn" onclick="chooseFollowUpBasic()">
+                📋 MOVE ON
+            </button>
+        </div>
+
+        <!-- OUTCOME BOX -->
+        <div class="outcome-box" id="outcomeBox">
+            <div class="outcome-icon" id="outcomeIcon">✅</div>
+            <div class="outcome-title" id="outcomeTitle"></div>
+            <div class="outcome-text" id="outcomeText"></div>
+            <div class="outcome-lesson" id="outcomeLesson"></div>
+            <button class="restart-btn" onclick="restartGame()">🔄 TRY DIFFERENT APPROACH</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== GAME STATE =====
+        // SEARCH: game state, variables, current step
+        let currentStep = 1;
+        let choicePath = [];
+        let hallwayCleared = false;
+        let residentCalm = false;
+
+        // ===== UTILITY FUNCTIONS =====
+        // SEARCH: utility, helper functions, show speech, hide speech
+        function showSpeech(element, text, delay = 0) {
+            setTimeout(() => {
+                element.textContent = text;
+                element.classList.add('visible');
+            }, delay);
+        }
+
+        function hideSpeech(element) {
+            element.classList.remove('visible');
+        }
+
+        function hideAllSpeech() {
+            document.querySelectorAll('.speech-bubble').forEach(bubble => {
+                bubble.classList.remove('visible');
+            });
+        }
+
+        function updateStep(stepText) {
+            document.getElementById('stepIndicator').textContent = stepText;
+        }
+
+        function showNarrative(text) {
+            const narrative = document.getElementById('narrative1');
+            narrative.innerHTML = text;
+            narrative.classList.remove('hidden');
+            narrative.classList.add('fade-in');
+        }
+
+        // ===== INITIAL SCENE =====
+        // SEARCH: initial scene, opening scene, game start
+        setTimeout(() => {
+            const residentBubble = document.getElementById('residentBubble');
+            const observer1Bubble = document.getElementById('observer1Bubble');
+            const observer2Bubble = document.getElementById('observer2Bubble');
+
+            showSpeech(residentBubble, '"She... she left me! I can\'t... *hic* ...believe it!"', 500);
+            showSpeech(observer1Bubble, '"What\'s going on?"', 1500);
+            showSpeech(observer2Bubble, '"It\'s 2 AM! Some of us have exams!"', 2000);
+            
+            setTimeout(() => {
+                showNarrative('<strong>⚠️ SAFETY FIRST:</strong> Resident A is shouting about a breakup and heavily intoxicated. Other residents are getting frustrated. <strong>Best practice: Call for backup BEFORE engaging with an intoxicated resident.</strong> This ensures help is available if needed.');
+            }, 3000);
+        }, 1000);
+
+        // ===== STEP 1: BACKUP DECISION (FIRST) =====
+        // SEARCH: step 1, backup decision, call backup, safety first
+        function chooseCallBackupFirst() {
+            choicePath.push('backup-first');
+            document.getElementById('step1Choices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('📞 Step 1: Calling for backup support...');
+            
+            setTimeout(() => {
+                const raBubble = document.getElementById('raBubble');
+                showSpeech(raBubble, '"This is the RA on duty. I have a heavily intoxicated resident. Requesting GA standby."');
+                
+                setTimeout(() => {
+                    showNarrative('<strong>✅ SMART DECISION!</strong> The GA confirms they\'re 5 minutes away. You have backup coming, which means you can now engage safely knowing help is available if needed. This is best practice for safety.');
+                    
+                    setTimeout(() => {
+                        hideAllSpeech();
+                        updateStep('⚡ Step 2: Approaching with backup en route');
+                        document.getElementById('approachChoices').classList.remove('hidden');
+                        document.getElementById('approachChoices').classList.add('fade-in');
+                    }, 3000);
+                }, 1500);
+            }, 1000);
+        }
+
+        function chooseHandleAlone() {
+            choicePath.push('handle-alone');
+            document.getElementById('step1Choices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('🦸 Step 1: Deciding to handle alone...');
+            
+            setTimeout(() => {
+                showNarrative('<strong>⚠️ RISKY CHOICE:</strong> You decide to handle this without backup. While this might work, it puts you at risk if the situation escalates. RAs should ALWAYS have backup on standby for intoxicated residents. Proceeding anyway...');
+                
+                setTimeout(() => {
+                    updateStep('⚡ Step 2: Approaching without backup');
+                    moveDirectlyToApproach();
+                }, 3000);
+            }, 1000);
+        }
+
+        function chooseWaitForBackup() {
+            choicePath.push('wait-backup');
+            document.getElementById('approachChoices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('⏳ Waiting for backup to arrive...');
+            
+            setTimeout(() => {
+                const residentA = document.getElementById('residentA');
+                residentA.classList.add('raise-arms');
+                
+                const residentBubble = document.getElementById('residentBubble');
+                showSpeech(residentBubble, '"Why is everyone just STARING at me?!"');
+                
+                setTimeout(() => {
+                    residentA.classList.remove('raise-arms');
+                    showNarrative('<strong>😟 SITUATION WORSENING:</strong> While waiting, Resident A becomes more agitated with everyone watching. Other residents are getting more upset too. The GA arrives and you work together, but the delay made things worse. Next time, call backup BUT still engage while they\'re coming.');
+                    
+                    setTimeout(() => {
+                        showOutcome(
+                            '⚠️',
+                            'BACKUP ARRIVED - DELAYED ENGAGEMENT',
+                            'The GA arrives and together you safely get Resident A to his room. However, the 5-minute wait allowed the situation to escalate, more residents gathered, and Resident A became more defensive. Calling backup was RIGHT, but you should have engaged calmly while waiting.',
+                            '<strong>💡 LESSON:</strong> Call backup FIRST for safety (correct!), but don\'t just wait passively. Engage calmly to de-escalate while backup is en route. This balances safety with effective intervention.',
+                            ''
+                        );
+                    }, 3000);
+                }, 2000);
+            }, 1500);
+        }
+
+        function moveDirectlyToApproach() {
+            setTimeout(() => {
+                chooseApproachCalmly();
+            }, 500);
+        }
+
+        // ===== STEP 2: APPROACH DECISION =====
+        function chooseApproachCalmly() {
+            choicePath.push('calm-approach');
+            if (document.getElementById('approachChoices')) {
+                document.getElementById('approachChoices').classList.add('hidden');
+            }
+            hideAllSpeech();
+            
+            const raFigure = document.getElementById('raFigure');
+            raFigure.classList.add('move-closer');
+            
+            if (choicePath.includes('backup-first')) {
+                updateStep('⚡ Step 2: Approaching calmly (backup en route)...');
+            } else {
+                updateStep('⚡ Step 2: Approaching calmly (no backup)...');
+            }
+            
+            setTimeout(() => {
+                const raBubble = document.getElementById('raBubble');
+                const residentBubble = document.getElementById('residentBubble');
+                
+                showSpeech(raBubble, '"Hey, I\'m here to help. Let\'s talk for a moment."', 500);
+                showSpeech(residentBubble, '"I don\'t need help! Just... just leave me alone!"', 1500);
+                
+                setTimeout(() => {
+                    showNarrative('<strong>💭 ASSESSMENT:</strong> Resident A is defensive but not aggressive. You notice other residents are still watching. You need to decide your next move carefully.');
+                    document.getElementById('clearHallwayChoices').classList.remove('hidden');
+                    document.getElementById('clearHallwayChoices').classList.add('fade-in');
+                }, 3000);
+            }, 1500);
+        }
+
+        // ===== CLEARING THE HALLWAY =====
+        // SEARCH: clear hallway, remove observers, privacy
+        function chooseClearHallway() {
+            choicePath.push('clear-hallway');
+            hallwayCleared = true;
+            document.getElementById('clearHallwayChoices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('👥 Clearing the hallway for privacy...');
+            
+            const raBubble = document.getElementById('raBubble');
+            showSpeech(raBubble, '"Everyone, please return to your rooms. I\'ve got this handled. Thank you for your patience."');
+            
+            setTimeout(() => {
+                const observers = document.querySelectorAll('.observer');
+                observers.forEach(obs => {
+                    obs.classList.add('observer-leave');
+                });
+                
+                setTimeout(() => {
+                    showNarrative('<strong>✅ EXCELLENT CHOICE!</strong> The hallway clears quickly. Resident A visibly relaxes slightly without an audience. You\'ve protected his dignity and the community\'s peace. Now you can focus on helping him.');
+                    moveToStep2();
+                }, 2000);
+            }, 2000);
+        }
+
+        function chooseFocusOnResident() {
+            choicePath.push('focus-resident');
+            document.getElementById('clearHallwayChoices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('🎯 Focusing on Resident A...');
+            
+            showNarrative('<strong>⚠️ RISKY CHOICE:</strong> You focus on Resident A while other residents continue watching. Some pull out phones to record. This makes Resident A more defensive and embarrassed.');
+            
+            setTimeout(() => {
+                const residentA = document.getElementById('residentA');
+                residentA.classList.add('raise-arms');
+                
+                const residentBubble = document.getElementById('residentBubble');
+                showSpeech(residentBubble, '"Why is everyone staring at me?! Get away!"', 500);
+                
+                setTimeout(() => {
+                    residentA.classList.remove('raise-arms');
+                    showNarrative('<strong>😟 SITUATION ESCALATING:</strong> Resident A becomes more agitated with the audience present. You realize you should have cleared the hallway first. Moving to de-escalation...');
+                    
+                    setTimeout(() => {
+                        moveToStep2Escalated();
+                    }, 2500);
+                }, 1500);
+            }, 1500);
+        }
+
+        // ===== STEP 2: DE-ESCALATION =====
+        // SEARCH: step 2, de-escalation, empathy, firm instructions
+        function moveToStep2() {
+            currentStep = 2;
+            hideAllSpeech();
+            updateStep('⚡ Step 2: Understanding the situation');
+            
+            setTimeout(() => {
+                const residentBubble = document.getElementById('residentBubble');
+                showSpeech(residentBubble, '"Three years... she said she needs space. What does that even mean?!"');
+                
+                setTimeout(() => {
+                    showNarrative('<strong>💔 THE REAL ISSUE EMERGES:</strong> Resident A is heartbroken. This isn\'t just about being drunk. He\'s dealing with emotional pain. How you respond now will determine if he opens up or shuts down.');
+                    document.getElementById('step2Choices').classList.remove('hidden');
+                    document.getElementById('step2Choices').classList.add('fade-in');
+                }, 2500);
+            }, 1000);
+        }
+
+        function moveToStep2Escalated() {
+            currentStep = 2;
+            hideAllSpeech();
+            updateStep('⚡ Step 2: Managing escalated situation');
+            
+            setTimeout(() => {
+                const residentBubble = document.getElementById('residentBubble');
+                showSpeech(residentBubble, '"I don\'t need your help! Just... everyone go away!"');
+                
+                const residentA = document.getElementById('residentA');
+                residentA.classList.add('shake-head');
+                
+                setTimeout(() => {
+                    residentA.classList.remove('shake-head');
+                    showNarrative('<strong>⚠️ CHALLENGING SITUATION:</strong> Resident A is defensive and agitated. You\'ll need to be strategic here.');
+                    document.getElementById('step3Choices').classList.remove('hidden');
+                    document.getElementById('step3Choices').classList.add('fade-in');
+                }, 2500);
+            }, 1000);
+        }
+
+        function chooseFirmInstructions() {
+            choicePath.push('firm');
+            document.getElementById('step2Choices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('🗣️ Using firm but respectful approach...');
+            
+            const raBubble = document.getElementById('raBubble');
+            showSpeech(raBubble, '"I understand you\'re upset, but we need to get you to your room safely. Let\'s go."');
+            
+            setTimeout(() => {
+                const residentBubble = document.getElementById('residentBubble');
+                const residentA = document.getElementById('residentA');
+                
+                // 50% chance this works
+                if (hallwayCleared && Math.random() < 0.7) {
+                    showSpeech(residentBubble, '"...okay. Fine."', 1000);
+                    
+                    setTimeout(() => {
+                        residentA.classList.remove('drunkStumble');
+                        residentA.classList.add('calm-animation');
+                        residentCalm = true;
+                        
+                        showNarrative('<strong>✅ IT WORKED:</strong> Your firm but respectful tone breaks through. Resident A cooperates. The privacy you created earlier helped him feel less embarrassed.');
+                        
+                        setTimeout(() => {
+                            moveToSafelyToRoom();
+                        }, 3000);
+                    }, 1500);
+                } else {
+                    residentA.classList.add('shake-head');
+                    showSpeech(residentBubble, '"You don\'t understand! Nobody understands!"', 1000);
+                    
+                    setTimeout(() => {
+                        residentA.classList.remove('shake-head');
+                        showNarrative('<strong>😟 NOT EFFECTIVE:</strong> The firm approach makes Resident A more defensive. He needs emotional support, not commands. You need to try a different approach.');
+                        
+                        setTimeout(() => {
+                            document.getElementById('step3Choices').classList.remove('hidden');
+                            document.getElementById('step3Choices').classList.add('fade-in');
+                        }, 2500);
+                    }, 1500);
+                }
+            }, 1500);
+        }
+
+        // SEARCH: choose empathy, empathy choice, emotional support
+        function chooseEmpathy() {
+            choicePath.push('empathy');
+            document.getElementById('step2Choices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('❤️ Using empathy and active listening...');
+            
+            const raBubble = document.getElementById('raBubble');
+            showSpeech(raBubble, '<"I\'m really sorry you\'re going through this. Breakups are incredibly painful. Can we sit down for a moment?"');
+            
+            setTimeout(() => {
+                const residentBubble = document.getElementById('residentBubble');
+                showSpeech(residentBubble, '"You... you actually care? Everyone thinks I\'m being dramatic..."', 1000);
+                
+                setTimeout(() => {
+                    showSpeech(raBubble, '"I care about all my residents. What you\'re feeling is real and valid. Let\'s get you somewhere safe where we can talk if you want."', 2000);
+                    
+                    setTimeout(() => {
+                        const residentA = document.getElementById('residentA');
+                        residentA.classList.remove('drunkStumble');
+                        residentA.classList.add('calm-animation');
+                        residentCalm = true;
+                        
+                        showSpeech(residentBubble, 'Okay... yeah. Thank you. I\'m sorry for all this."', 3500);
+                        
+                        setTimeout(() => {
+                            showNarrative('<strong>🌟 BREAKTHROUGH MOMENT!</strong> Your empathy reaches Resident A. He visibly relaxes and starts cooperating. This is exactly what he needed—someone who sees him as a person, not just a problem.');
+                            
+                            setTimeout(() => {
+                                moveToSafelyToRoom();
+                            }, 3000);
+                        }, 5000);
+                    }, 4000);
+                }, 2000);
+            }, 1500);
+        }
+
+        // ===== STEP 3: ESCALATION OPTIONS =====
+        // SEARCH: step 3, escalation, call GA, physical guide
+        function chooseCallGA() {
+            choicePath.push('call-ga');
+            document.getElementById('step3Choices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('📱 Calling GA/Staff...');
+            
+            const raBubble = document.getElementById('raBubble');
+            showSpeech(raBubble, '"I\'m calling for additional support. This is for everyone\'s safety."');
+            
+            setTimeout(() => {
+                showOutcome(
+                    '👮',
+                    'PROFESSIONAL BACKUP CALLED',
+                    'The GA arrives and helps de-escalate the situation with professional support. Resident A is safely escorted to his room. You document the incident properly and schedule a follow-up meeting for the next day to check on him and discuss resources.',
+                    '<strong>💡 LESSON:</strong> Calling for backup when a situation exceeds your training is the right call. It\'s better to have support than to let a situation spiral. You protected both the resident and yourself by knowing your limits.',
+                    'success'
+                );
+            }, 1500);
+        }
+
+        function chooseGuidePhysically() {
+            choicePath.push('physical-guide');
+            document.getElementById('step3Choices').classList.add('hidden');
+            hideAllSpeech();
+            
+            updateStep('🤝 Attempting to guide safely...');
+            
+            // This is risky without proper rapport
+            if (choicePath.includes('empathy') || residentCalm) {
+                const raBubble = document.getElementById('raBubble');
+                showSpeech(raBubble, '"Here, let me help you walk. Lean on me if you need to."');
+                
+                setTimeout(() => {
+                    const residentA = document.getElementById('residentA');
+                    residentA.classList.remove('drunkStumble');
+                    residentA.classList.add('move-to-room');
+                    
+                    const residentBubble = document.getElementById('residentBubble');
+                    showSpeech(residentBubble, '"Thanks... I appreciate it."', 1000);
+                    
+                    setTimeout(() => {
+                        moveToSafelyToRoom();
+                    }, 2500);
+                }, 1500);
+            } else {
+                const residentA = document.getElementById('residentA');
+                residentA.classList.add('raise-arms');
+                
+                setTimeout(() => {
+                    showOutcome(
+                        '❌',
+                        'PHYSICAL APPROACH FAILED',
+                        'Resident A pulls away aggressively when you try to touch him. "Don\'t touch me!" he shouts. Without establishing trust first, physical guidance feels invasive to him. This could have resulted in injury or a conduct violation.',
+                        '<strong>💡 LESSON:</strong> Never attempt physical guidance with an intoxicated resident unless: (1) you have rapport, (2) they consent, and (3) you feel safe. Emotional connection must come before physical assistance. When in doubt, call for professional help.',
+                        ''
+                    );
+                }, 1000);
+            }
+        }
+
+        // ===== SUCCESSFULLY GETTING RESIDENT TO ROOM =====
+        function moveToSafelyToRoom() {
+            hideAllSpeech();
+            updateStep('✅ Resident A safely in his room');
+            
+            const residentA = document.getElementById('residentA');
+            if (!residentA.classList.contains('move-to-room')) {
+                residentA.classList.add('move-to-room');
+            }
+            
+            setTimeout(() => {
+                showNarrative('<strong>🏠 RESIDENT SECURED:</strong> Resident A is now safely in his room. He seems calmer and grateful. As an RA, your job isn\'t done yet—you need to decide on follow-up care.');
+                
+                setTimeout(() => {
+                    document.getElementById('followUpChoices').classList.remove('hidden');
+                    document.getElementById('followUpChoices').classList.add('fade-in');
+                }, 1500);
+            }, 2000);
+        }
+
+        // ===== FOLLOW-UP CARE =====
+        // SEARCH: follow up, follow-up care, counseling, support resources
+        function chooseFollowUpEmpathy() {
+            choicePath.push('empathy-followup');
+            document.getElementById('followUpChoices').classList.add('hidden');
+            
+            updateStep('💙 Providing comprehensive care...');
+            
+            setTimeout(() => {
+                let outcomeText = 'You schedule a meeting with Resident A the next day. During the meeting, you provide resources for counseling, check in on his emotional wellbeing, and create a plan to prevent future incidents. He thanks you for treating him with dignity during a vulnerable moment. Two weeks later, he tells you he\'s in counseling and doing much better. Your empathy made a lasting positive impact.';
+                
+                let lessonText = '<strong>💡 KEY LESSONS:</strong><br>✅ You followed protocol and prioritized safety<br>✅ You showed empathy while maintaining boundaries<br>✅ You cleared the hallway to protect privacy<br>✅ You followed up to ensure long-term wellbeing<br>✅ You treated the resident as a whole person, not just a problem';
+                
+                if (choicePath.includes('backup-first')) {
+                    lessonText += '<br>✅ <strong>You called backup FIRST - EXCELLENT safety practice!</strong><br><br>This is the gold standard of RA work: safe, empathetic, and thorough.';
+                } else {
+                    lessonText += '<br>⚠️ <strong>Note: You handled this well, but should have called backup first for safety</strong><br><br>Nearly perfect RA work - just remember to prioritize backup for intoxicated residents.';
+                }
+                
+                showOutcome(
+                    '🌟',
+                    'EXCEPTIONAL RA WORK!',
+                    outcomeText,
+                    lessonText,
+                    'success'
+                );
+            }, 1000);
+        }
+
+        function chooseFollowUpBasic() {
+            choicePath.push('basic-followup');
+            document.getElementById('followUpChoices').classList.add('hidden');
+            
+            updateStep('📋 Documenting incident...');
+            
+            setTimeout(() => {
+                showOutcome(
+                    '📝',
+                    'INCIDENT DOCUMENTED',
+                    'You write up the incident report and submit it to your supervisor. The immediate crisis is handled, but you don\'t schedule a follow-up with Resident A. He avoids you in the hallway the next few weeks, and you later hear he\'s struggling. He never sought help because he didn\'t feel comfortable reaching out after that night.',
+                    '<strong>💡 LESSON:</strong> Documentation is important, but it\'s not enough. RAs have the unique opportunity to build relationships that encourage residents to seek help. A simple follow-up conversation can make the difference between a resident getting support or suffering alone. Always close the loop with empathetic follow-up.',
+                    ''
+                );
+            }, 1000);
+        }
+
+        // ===== SHOW OUTCOME =====
+        // SEARCH: show outcome, display result, game ending
+        function showOutcome(icon, title, text, lesson, className) {
+            const outcomeBox = document.getElementById('outcomeBox');
+            const outcomeIcon = document.getElementById('outcomeIcon');
+            const outcomeTitle = document.getElementById('outcomeTitle');
+            const outcomeText = document.getElementById('outcomeText');
+            const outcomeLesson = document.getElementById('outcomeLesson');
+            
+            outcomeIcon.textContent = icon;
+            outcomeTitle.textContent = title;
+            outcomeText.textContent = text;
+            outcomeLesson.innerHTML = lesson;
+            
+            outcomeBox.className = 'outcome-box';
+            if (className) {
+                outcomeBox.classList.add(className);
+            }
+            
+            setTimeout(() => {
+                outcomeBox.classList.add('visible');
+                outcomeBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        // ===== RESTART GAME =====
+        // SEARCH: restart game, reset game, start over, reload
+        function restartGame() {
+            location.reload();
+        }
+
+        // ===== OBSERVER RANDOM REACTIONS =====
+        // SEARCH: observer reactions, observer animation, random movement
+        setInterval(() => {
+            if (currentStep <= 2 && !hallwayCleared) {
+                const observers = document.querySelectorAll('.observer:not(.observer-leave)');
+                observers.forEach(obs => {
+                    if (Math.random() < 0.3) {
+                        obs.style.transform = 'scale(0.75) translateY(-8px)';
+                        setTimeout(() => {
+                            obs.style.transform = 'scale(0.75)';
+                        }, 400);
+                    }
+                });
+            }
+        }, 2500);
+
+        // ===== SPEECH BUBBLE CLICK TO BRING TO FRONT =====
+        // SEARCH: speech bubble click, bring to front, z-index, click handler
+        document.querySelectorAll('.speech-bubble').forEach(bubble => {
+            bubble.addEventListener('click', function() {
+                // Remove 'front' class from all bubbles
+                document.querySelectorAll('.speech-bubble').forEach(b => {
+                    b.classList.remove('front');
+                });
+                // Add 'front' class to clicked bubble
+                this.classList.add('front');
+            });
+        });
+    </script>
+</body>
+</html>
